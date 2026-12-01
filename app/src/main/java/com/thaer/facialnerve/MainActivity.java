@@ -18,6 +18,10 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import android.graphics.Color;
 import androidx.webkit.WebViewAssetLoader;
 
 public class MainActivity extends AppCompatActivity {
@@ -34,6 +38,13 @@ public class MainActivity extends AppCompatActivity {
 
         web = new WebView(this);
         setContentView(web);
+        // Android 15+ draws edge-to-edge: keep the page clear of the status and navigation bars
+        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#A88B3D"));
+        ViewCompat.setOnApplyWindowInsetsListener(web, (v, insets) -> {
+            Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(b.left, b.top, b.right, b.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
 
         // Serve assets over https so the camera (getUserMedia) is allowed
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
