@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تمارين العصب السابع</title>
+<style>
+/* VOICE: هادئ، طبي، مشجّع
+   IDEA: مرآة الحمّام — الكاميرا الأمامية هي المرآة
+   PICTURE: وجه مرسوم بسيط بيوضح الحركة لكل تمرين
+   COLOUR+TYPE: تركوازي غامق + أبيض + مرجاني للحركة؛ خط النظام العربي
+   LAYOUT: عمود واحد للموبايل، شاشة التمرين كاملة فوق الكاميرا */
+:root{--bg:#f4f7f7;--card:#fff;--ink:#12262b;--mut:#5b6f74;--pri:#0f4c5c;--acc:#ff6b4a;--ok:#1f9d6b;--line:#dbe4e6}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1a1e;--card:#12262b;--ink:#e8f1f2;--mut:#9bb0b4;--pri:#5fb3c4;--line:#1f3a41}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Arabic","Noto Naskh Arabic",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--pri);color:#fff;font-weight:700}
+.btn.acc{background:var(--acc)}
+.btn.ghost{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+.screen{display:none;min-height:100%}
+.screen.on{display:block}
+header.top{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 20px 26px;border-radius:0 0 28px 28px}
+header.top h1{margin:0;font-size:30px;line-height:1.15}
+header.top p{margin:6px 0 0;opacity:.85}
+.wrap{padding:18px 16px 40px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:19px}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.ex{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.ex svg{width:72px;height:72px}
+.ex b{display:block}
+.days{display:flex;gap:6px;margin-top:8px}
+.days i{flex:1;height:26px;border-radius:7px;background:var(--line)}
+.days i.d{background:var(--ok)}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;background:transparent;color:var(--ink);min-height:42px}
+.seg button.sel{background:var(--pri);color:#fff}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;min-height:44px;padding:0;background:var(--bg);color:var(--ink);font-size:22px}
+.step output{min-width:44px;text-align:center;font-weight:700;font-size:18px}
+ul.warn{margin:0;padding-inline-start:20px}
+ul.warn li{margin:4px 0}
+/* workout */
+#work{position:fixed;inset:0;background:#000;color:#fff;display:none}
+#work.on{display:block}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#mid{position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed rgba(255,255,255,.45);display:none}
+#nocam{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#0f4c5c}
+.hud{position:absolute;left:0;right:0;padding:12px 14px}
+.hud.t{top:0;padding-top:calc(env(safe-area-inset-top) + 12px);background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.hud.b{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(0,0,0,.85) 30%)}
+.hud h3{margin:0;font-size:22px}
+.pill{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:2px 12px;font-size:14px;margin-inline-end:6px}
+.instr{font-size:16px;margin:8px 0 10px;max-height:5.2em;overflow:auto}
+.big{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.ring{width:92px;height:92px;flex:none}
+#phase{font-size:28px;font-weight:800;line-height:1.1}
+#phase.hold{color:#ffd166}#phase.relax{color:#7ee0b5}#phase.rest{color:#8ecae6}
+.ctr{display:flex;gap:8px}
+.ctr button{flex:1;background:rgba(255,255,255,.16);color:#fff;min-height:52px}
+.ctr button.main{background:var(--acc);flex:1.6;font-weight:800}
+.iconbtn{background:rgba(0,0,0,.45);color:#fff;min-height:44px;padding:6px 12px;font-size:14px}
+#mini{position:absolute;top:calc(env(safe-area-inset-top) + 70px);left:12px;width:84px;height:84px;background:rgba(255,255,255,.92);border-radius:16px;padding:4px}
+#done{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:rgba(15,76,92,.96);padding:30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <header class="top">
+    <h1>تمارين العصب السابع</h1>
+    <p>علاج شلل الوجه النصفي (Bell's Palsy) في البيت — تمرّن وانت شايف وجهك</p>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2>تمرين اليوم</h2>
+      <p class="mut" id="summary"></p>
+      <div class="days" id="days" aria-label="آخر 14 يوم"></div>
+      <p class="mut" id="streak"></p>
+      <button class="btn acc" style="width:100%;margin-top:6px" id="startAll">ابدأ التمرين الكامل</button>
+    </div>
+
+    <div class="card">
+      <h2>الجهة المصابة</h2>
+      <div class="seg" id="side">
+        <button data-v="right">اليمين</button><button data-v="left">الشمال</button>
+      </div>
+      <p class="mut" style="margin:8px 0 0">بنستعملها عشان نذكّرك أي جهة تساعدها بإيدك.</p>
+    </div>
+
+    <div class="card">
+      <h2>التمارين</h2>
+      <div id="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>الإعدادات</h2>
+      <div class="set"><span>عدد المرات بكل جولة</span><div class="step" data-k="reps"></div></div>
+      <div class="set"><span>عدد الجولات</span><div class="step" data-k="sets"></div></div>
+      <div class="set"><span>ثبات الحركة (ثواني)</span><div class="step" data-k="hold"></div></div>
+      <div class="set"><span>ارتخاء بين المرات (ثواني)</span><div class="step" data-k="relax"></div></div>
+      <div class="set"><span>راحة بين الجولات (ثواني)</span><div class="step" data-k="rest"></div></div>
+      <div class="set"><span>إرشاد صوتي</span><div class="seg" id="voice" style="width:150px"><button data-v="1">شغّال</button><button data-v="0">مطفي</button></div></div>
+      <p class="mut" style="margin:6px 0 0">بالفيديو: من 10 لـ 12 مرة، من 3 لـ 5 جولات لكل تمرين.</p>
+    </div>
+
+    <div class="card">
+      <h2>نصايح مهمة</h2>
+      <ul class="warn">
+        <li>راجع دكتور أعصاب أو علاج طبيعي أول شي؛ العلاج بالأدوية بأول أيام بيفرق كثير، والتمارين مكمّلة مش بديل.</li>
+        <li>اشتغل قدّام المراية (الكاميرا هون) عشان تشوف الحركة وتمنع الحركات الغلط.</li>
+        <li>الحركة بهدوء وبدون عنف. ساعد الجهة المصابة بأصابعك، وخلّي الجهة السليمة ما تطغى عليها.</li>
+        <li>إذا حسّيت بتشنّج أو حركات لاإرادية (مثلاً العين بتسكّر لما تبتسم) خفّف التمارين واسأل المعالج.</li>
+        <li>اللبان (العلكة) مش علاج: المضغ بيشغّل عضلة المضغ (Masseter) وهي تابعة للعصب الخامس مش السابع.</li>
+        <li>احمي عينك: قطرة/مرطّب للعين، ونظارة برا البيت، وغطّيها بالليل إذا ما بتسكّر منيح.</li>
+      </ul>
+    </div>
+    <p class="mut" style="text-align:center">التمارين مأخوذة من فيديو د. أحمد الشامي عن تمارين العصب السابع. التطبيق للمساعدة فقط ومش بديل عن الطبيب.</p>
+  </div>
+</section>
+
+<section id="work" aria-live="polite">
+  <video id="cam" autoplay playsinline muted></video>
+  <div id="mid"></div>
+  <div id="nocam"><div><h3>الكاميرا مش شغّالة</h3><p>اسمح للتطبيق يستعمل الكاميرا من الإعدادات، أو كمّل التمرين قدّام مراية.</p></div></div>
+  <div class="hud t">
+    <div class="row" style="justify-content:space-between">
+      <button class="iconbtn" id="exit" style="flex:none">✕ إنهاء</button>
+      <div style="flex:none" class="row"><button class="iconbtn" id="guide">خط المنتصف</button></div>
+    </div>
+  </div>
+  <div id="mini"></div>
+  <div class="hud b">
+    <div><span class="pill" id="exNo"></span><span class="pill" id="setNo"></span><span class="pill" id="repNo"></span></div>
+    <h3 id="exName" style="margin-top:6px"></h3>
+    <div class="instr" id="exText"></div>
+    <div class="big">
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="276.5" stroke-dashoffset="0"/><text id="sec" x="50" y="60" text-anchor="middle" font-size="30" font-weight="800" fill="#fff"></text></svg>
+      <div><div id="phase"></div><div class="mut" style="color:#cfe" id="phaseHint"></div></div>
+    </div>
+    <div class="ctr">
+      <button id="prev">السابق</button>
+      <button id="play" class="main">إيقاف مؤقت</button>
+      <button id="next">التالي</button>
+    </div>
+  </div>
+  <div id="done">
+    <h2 style="font-size:32px;margin:0">عاش! خلّصت تمرين اليوم</h2>
+    <p>الاستمرار يومياً أهم إشي. كرّر التمرين مرتين لثلاث مرات باليوم إذا الدكتور سمحلك.</p>
+    <button class="btn acc" id="back" style="min-width:200px">رجوع</button>
+  </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const EX=[
+ {n:'رفع الحواجب',f:'up',t:'ارفع حواجبك لفوق كأنك متفاجئ وثبّت. حط أصابعك فوق حاجب الجهة المصابة وساعده يطلع لفوق بلطف.'},
+ {n:'تقطيب الحواجب',f:'frown',t:'قرّب حواجبك من بعض ولتحت كأنك معصّب. ساعد بأصبعك حاجب الجهة المصابة يتحرك لجوّا باتجاه الأنف.'},
+ {n:'فتح العين على الآخر',f:'wide',t:'افتح عيونك واسعة قد ما تقدر. بأصبعك ارفع الحاجب والجفن العلوي للجهة المصابة بلطف وثبّت.'},
+ {n:'إغماض العين',f:'close',t:'سكّر عيونك بهدوء بدون ما تعصرها. بأصبعك نزّل الجفن العلوي للجهة المصابة لتحت بلطف لحد ما تتسكّر.'},
+ {n:'تجعيد الأنف',f:'nose',t:'كشّر أنفك لفوق كأنك شامم ريحة مش منيحة، وبأصبعك ساعد جنب الأنف للجهة المصابة يطلع لفوق.'},
+ {n:'الابتسامة',f:'smile',t:'ابتسم وانت مسكّر شفايفك، حط أصابعك على زوايا الفم وساعد زاوية الجهة المصابة تطلع لفوق ولبرّا. بعدين ابتسامة عريضة مع إظهار الأسنان.'},
+ {n:'تبويز الشفايف',f:'pucker',t:'زمّ شفايفك لقدّام كأنك بدك تبوس أو تصفّر. ساعد بأصبعك زاوية الفم للجهة المصابة تتجمّع لنص الفم.'},
+ {n:'نفخ الخدود',f:'puff',t:'عبّي خدودك هوا وسكّر شفايفك منيح. إذا الهوا بيطلع من الجهة المصابة، سكّرها بأصبعك وثبّت.'},
+ {n:'شد زاوية الفم لتحت',f:'down',t:'نزّل زوايا الفم لتحت وبيّن أسنانك اللي تحت. ساعد زاوية الجهة المصابة بأصبعك تنزل لتحت.'}
+];
+const DEF={reps:10,sets:3,hold:5,relax:3,rest:20,side:'right',voice:'1'};
+const LIM={reps:[5,15],sets:[1,5],hold:[2,10],relax:[2,8],rest:[5,60]};
+let S={...DEF},LOG={};
+try{S={...DEF,...JSON.parse(localStorage.getItem('s')||'{}')};LOG=JSON.parse(localStorage.getItem('log')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('s',JSON.stringify(S));localStorage.setItem('log',JSON.stringify(LOG))}catch(e){}};
+
+function face(k,sz){
+  const br={up:'M60 70Q75 56 90 66M110 66Q125 56 140 70',frown:'M60 72Q78 70 92 82M108 82Q122 70 140 72'}[k]||'M60 76Q75 68 90 74M110 74Q125 68 140 76';
+  const eyes=k==='close'?'<path d="M64 94Q75 100 86 94M114 94Q125 100 136 94" stroke="#12262b" stroke-width="4" fill="none" stroke-linecap="round"/>'
+   :`<ellipse cx="75" cy="94" rx="11" ry="${k==='wide'?11:6}" fill="#12262b"/><ellipse cx="125" cy="94" rx="11" ry="${k==='wide'?11:6}" fill="#12262b"/>`;
+  const nose=k==='nose'?'<path d="M100 100L94 128Q100 132 106 128Z" fill="#e7b98f"/><path d="M88 108l6 4M112 108l-6 4M90 116l5 2M110 116l-5 2" stroke="#12262b" stroke-width="2.5"/>':'<path d="M100 100L94 130Q100 134 106 130Z" fill="#e7b98f"/>';
+  const m={smile:'<path d="M74 150Q100 174 126 150" stroke="#12262b" stroke-width="5" fill="none" stroke-linecap="round"/>',
+   pucker:'<ellipse cx="100" cy="156" rx="9" ry="8" fill="#c0504d"/>',
+   puff:'<path d="M84 156H116" stroke="#12262b" stroke-width="5" stroke-linecap="round"/>',
+   down:'<path d="M76 162Q100 146 124 162" stroke="#12262b" stroke-width="5" fill="none" stroke-linecap="round"/>'}[k]||'<path d="M80 156Q100 162 120 156" stroke="#12262b" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  const ch=k==='puff'?'<circle cx="62" cy="140" r="20" fill="#f2b8a0"/><circle cx="138" cy="140" r="20" fill="#f2b8a0"/>':'';
+  const ar={up:'M150 72V44M144 52l6-8 6 8',frown:'M152 60l-12 12M140 64v8h8',wide:'M150 96V70M144 78l6-8 6 8',close:'M150 76v22M144 90l6 8 6-8',nose:'M126 128l14-14M132 114h8v8',
+   smile:'M134 150l16-12M142 138h8v8',pucker:'M150 156h-18M138 150l-6 6 6 6',puff:'M166 140h14M172 134l8 6-8 6',down:'M134 164l14 12M140 176h8v-8'}[k];
+  return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}" aria-hidden="true"><ellipse cx="100" cy="108" rx="66" ry="82" fill="#f6cfb2"/>${ch}<path d="${br}" stroke="#12262b" stroke-width="6" fill="none" stroke-linecap="round"/>${eyes}${nose}${m}<path d="${ar}" stroke="#ff6b4a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+const sideTxt=()=>S.side==='right'?'اليمين':'الشمال';
+function renderHome(){
+  $('#list').innerHTML=EX.map((e,i)=>`<div class="ex">${face(e.f,72)}<div><b>${i+1}. ${e.n}</b><span class="mut">${e.t}</span><div><button class="btn ghost" style="min-height:40px;padding:4px 14px;margin-top:6px" data-i="${i}">تمرّن على هاد بس</button></div></div></div>`).join('');
+  document.querySelectorAll('.step').forEach(d=>{const k=d.dataset.k;d.innerHTML=`<button data-d="1" aria-label="زيادة">+</button><output>${S[k]}</output><button data-d="-1" aria-label="تنقيص">−</button>`});
+  document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('sel',b.dataset.v===S.side));
+  document.querySelectorAll('#voice button').forEach(b=>b.classList.toggle('sel',b.dataset.v===S.voice));
+  const per=S.sets*S.reps*(S.hold+S.relax)+(S.sets-1)*S.rest;
+  $('#summary').textContent=`${EX.length} تمارين × ${S.sets} جولات × ${S.reps} مرات — تقريباً ${Math.round(per*EX.length/60)} دقيقة. الجهة المصابة: ${sideTxt()}.`;
+  const d=new Date();let h='',st=0,run=true;
+  for(let i=13;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);h+=`<i class="${LOG[key(x)]?'d':''}" title="${key(x)}"></i>`}
+  for(let i=0;i<365;i++){const x=new Date(d);x.setDate(d.getDate()-i);if(LOG[key(x)])st++;else if(i>0)break}
+  $('#days').innerHTML=h;
+  $('#streak').textContent=st?`صرلك ${st} يوم ورا بعض بتتمرّن — كمّل هيك!`:'آخر 14 يوم — كل مربع أخضر يعني تمرّنت هداك اليوم.';
+}
+const key=x=>x.toISOString().slice(0,10);
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const st=b.closest('.step');
+  if(st){const k=st.dataset.k;S[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],S[k]+ +b.dataset.d));save();renderHome();return}
+  if(b.closest('#side')){S.side=b.dataset.v;save();renderHome();return}
+  if(b.closest('#voice')){S.voice=b.dataset.v;save();renderHome();return}
+  if(b.dataset.i!==undefined){start([+b.dataset.i]);return}
+});
+$('#startAll').onclick=()=>start(EX.map((_,i)=>i));
+
+/* ---------- workout engine ---------- */
+let Q=[],qi=0,set=1,rep=1,phase='ready',left=0,dur=1,paused=false,timer=null,stream=null,actx=null;
+function beep(f=880,ms=120){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.value=.15;o.start();o.stop(actx.currentTime+ms/1000)}catch(e){}}
+function say(t){if(S.voice!=='1'||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar';u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+async function openCam(){
+  $('#nocam').style.display='none';
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});$('#cam').srcObject=stream}
+  catch(e){$('#nocam').style.display='flex'}
+}
+function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function start(list){
+  Q=list;qi=0;$('#work').classList.add('on');$('#done').style.display='none';openCam();
+  if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{});
+  beginEx();clearInterval(timer);timer=setInterval(tick,100);
+}
+function beginEx(){set=1;rep=1;go('ready',4);const e=EX[Q[qi]];say(e.n);$('#mini').innerHTML=face(e.f,76)}
+function go(p,s){phase=p;left=dur=s;paused=false;$('#play').textContent='إيقاف مؤقت';
+  if(p==='hold'){beep(880);say('شدّ وثبّت')}else if(p==='relax'){beep(520);say('ارتاح')}else if(p==='rest'){beep(440,300);say('استراحة')}
+  draw()}
+function tick(){
+  if(paused||phase==='done')return;
+  left-=.1;if(left>0){draw();return}
+  if(phase==='ready'){go('hold',S.hold)}
+  else if(phase==='hold'){go('relax',S.relax)}
+  else if(phase==='relax'){
+    if(rep<S.reps){rep++;go('hold',S.hold)}
+    else if(set<S.sets){go('rest',S.rest)}
+    else nextEx(1)
+  }
+  else if(phase==='rest'){set++;rep=1;go('hold',S.hold)}
+}
+function nextEx(d){
+  if(qi+d>=Q.length){finish();return}
+  qi=Math.max(0,qi+d);beginEx();
+}
+function finish(){
+  phase='done';clearInterval(timer);beep(660,200);setTimeout(()=>beep(990,300),220);say('عاش، خلّصت التمرين');
+  if(Q.length===EX.length){LOG[key(new Date())]=1;save()}
+  $('#done').style.display='flex';
+}
+function draw(){
+  const e=EX[Q[qi]];
+  $('#exNo').textContent=`تمرين ${qi+1}/${Q.length}`;
+  $('#setNo').textContent=`جولة ${set}/${S.sets}`;
+  $('#repNo').textContent=`مرة ${rep}/${S.reps}`;
+  $('#exName').textContent=e.n;
+  $('#exText').textContent=e.t+` (الجهة المصابة: ${sideTxt()})`;
+  const P={ready:['جهّز حالك','حط وجهك بنص الشاشة'],hold:['شدّ وثبّت','حافظ على الحركة'],relax:['ارتاح','رخّي وجهك'],rest:['استراحة','بين الجولات']}[phase]||['',''];
+  const ph=$('#phase');ph.textContent=P[0];ph.className=phase;$('#phaseHint').textContent=P[1];
+  $('#sec').textContent=Math.ceil(Math.max(0,left));
+  const col={hold:'#ffd166',relax:'#7ee0b5',rest:'#8ecae6',ready:'#fff'}[phase];
+  const a=$('#arc');a.setAttribute('stroke',col);a.setAttribute('stroke-dashoffset',(276.5*(1-left/dur)).toFixed(1));
+}
+$('#play').onclick=()=>{paused=!paused;$('#play').textContent=paused?'كمّل':'إيقاف مؤقت';if(paused&&'speechSynthesis' in window)speechSynthesis.cancel()};
+$('#next').onclick=()=>nextEx(1);
+$('#prev').onclick=()=>{qi=Math.max(0,qi-1);beginEx()};
+$('#guide').onclick=()=>{const m=$('#mid');m.style.display=m.style.display==='block'?'none':'block'};
+function exit(){clearInterval(timer);closeCam();phase='done';if('speechSynthesis' in window)speechSynthesis.cancel();$('#work').classList.remove('on');renderHome()}
+$('#exit').onclick=exit;$('#back').onclick=exit;
+window.appBack=()=>{if($('#work').classList.contains('on')){exit();return true}return false};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#work').classList.contains('on')){paused=true;$('#play').textContent='كمّل'}});
+renderHome();
+}
+</script>
+</body>
+</html>
