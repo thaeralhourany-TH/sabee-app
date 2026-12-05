@@ -12,6 +12,6 @@
 ## تعديل التمارين
 كل التمارين والنصوص موجودة في app/src/main/assets/index.html (المصفوفة EX).
 
-## نسخة الآيفون (iOS)
-- المشروع في مجلد `ios/`. افتح `ios/PHYSIOBOSS.xcodeproj` على ماك بـ Xcode، اختار حساب Apple تبعك من Signing & Capabilities، ووصّل الآيفون واكبس Run.
-- بدون ماك: GitHub بيبني ملف `PHYSIOBOSS-unsigned.ipa` تحت Actions > Build iOS > Artifacts، وبتنزّله على الآيفون من ويندوز ببرنامج Sideloadly باستعمال Apple ID (الحساب المجاني بيحتاج إعادة تثبيت كل 7 أيام).
+
+---
+مقدّم من ثائر الحوراني لوجه الله تعالى — رقم المطوّر: 0788663034
