@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +19,15 @@ jobs:
         with:
           name: facial-nerve-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK as a download link (latest release)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk facial-nerve-exercises.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest facial-nerve-exercises.apk --title "تمارين العصب السابع" --notes "آخر نسخة من التطبيق — مقدّم من ثائر الحوراني لوجه الله تعالى" --latest
 
       - name: Signed release AAB for Google Play
         if: env.HAS_KEY == 'true'
