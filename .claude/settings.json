@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./build/**)",
+      "Read(./app/build/**)",
+      "Read(./.gradle/**)",
+      "Read(./node_modules/**)",
+      "Read(./**/*.apk)",
+      "Read(./**/*.aab)"
+    ]
+  }
+}
