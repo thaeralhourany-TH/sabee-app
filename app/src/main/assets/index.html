@@ -154,10 +154,19 @@ button{cursor:pointer}
   <label class="fld"><span>عنوان الشيت</span><input id="mTitle"></label>
   <label class="opt"><input type="checkbox" id="xImgs">تضمين صور الفواتير في ملف Excel (ورقة ثانية)</label>
   <div class="acts"><button class="btn" id="mBackup">نسخة احتياطية كاملة</button><label class="btn" style="display:flex;align-items:center;justify-content:center">استعادة نسخة<input type="file" id="mRestore" accept=".json,application/json" hidden></label></div>
+  <div id="syncBox" hidden style="border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px"><b>الربط بين الأجهزة</b><p id="syncTxt" style="margin:4px 0 8px;color:var(--mute);font-size:14px"></p><div class="acts" style="margin:0"><button class="btn pri" id="syncBtn"></button></div></div>
   <div class="acts"><button class="btn del" id="mClear">حذف كل فواتير هذا الشهر</button></div>
   <div class="acts"><button class="btn pri" data-close>تم</button></div>
 </div></div>
 
+<div class="ov" id="ovLogin"><div class="sheet">
+  <h2>ربط الأجهزة</h2>
+  <p style="margin-top:0;color:var(--mute)">سجّل دخولك لترى نفس الفواتير على الموبايل والكمبيوتر.</p>
+  <div id="lgCfg"><label class="fld"><span>Project URL</span><input id="lgUrl" dir="ltr" placeholder="https://xxxx.supabase.co"></label><label class="fld"><span>anon public key</span><input id="lgKey" dir="ltr"></label></div>
+  <label class="fld"><span>البريد الإلكتروني</span><input id="lgEmail" type="email" dir="ltr" autocomplete="username"></label>
+  <label class="fld"><span>كلمة المرور</span><input id="lgPass" type="password" dir="ltr" autocomplete="current-password"></label>
+  <div class="acts"><button class="btn pri" id="lgGo">دخول</button><button class="btn" data-close>لاحقاً</button></div>
+</div></div>
 <div class="ov" id="ovAsk"><div class="sheet">
   <h2 id="aQ"></h2><p id="aD" style="color:var(--mute);margin-top:0"></p>
   <div class="acts" id="aBtns"></div>
@@ -204,12 +213,12 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>re
 
 let saveChain=Promise.resolve(),saveTimer=null;
 function persist(now){clearTimeout(saveTimer);const go=()=>{const d=S.data,k=d.key;saveChain=saveChain.then(()=>store.save(k,d)).then(()=>setStatus()).catch(e=>{console.error(e);toast(e&&e.code==='quota_exceeded'?'المساحة ممتلئة — احذف أشهر قديمة':'تعذّر الحفظ، حاول مرة أخرى')})};if(now)go();else saveTimer=setTimeout(go,500)}
-function setStatus(){$('#status').textContent=store.mode==='cloud'?'محفوظ في حسابك تلقائياً — يظهر على أي جهاز تفتح منه.':'محفوظ على هذا الجهاز فقط. خذ نسخة احتياطية من "المزيد" بشكل دوري.'}
+function setStatus(){renderSync();$('#status').textContent=store.mode==='supa'?'مربوط ('+(sbUser||'')+') — أي تعديل يظهر على كل الأجهزة.':store.mode==='cloud'?'محفوظ في حسابك تلقائياً — يظهر على أي جهاز تفتح منه.':'محفوظ على هذا الجهاز فقط. خذ نسخة احتياطية من "المزيد" بشكل دوري.'}
 
 /* ---------- images ---------- */
 const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
-const src=p=>p.id?'/_blob/'+p.id:p.d;
-function loadImg(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url})}
+const urlCache={};const src=p=>p.s?(urlCache[p.s]||''):p.id?'/_blob/'+p.id:p.d;
+function loadImg(url){return new Promise((res,rej)=>{const i=new Image();if(/^https?:/.test(url))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url})}
 async function shrink(img,max=2000){let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);return new Promise(r=>c.toBlob(r,'image/jpeg',.86))}
 const scripts={};
 function need(url){return scripts[url]||(scripts[url]=timed(new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;s.onload=res;s.onerror=()=>{delete scripts[url];rej(new Error('تعذّر تحميل مكتبة، تأكد من الإنترنت'))};document.head.appendChild(s)}),25000,'تأخر تحميل المكتبة — تأكد من الإنترنت وحاول مرة ثانية').catch(e=>{delete scripts[url];throw e}))}
@@ -247,7 +256,7 @@ function edit(i,newPages){const d=S.data,isNew=i==null;const r=isNew?{id:uid8(),
   segSet('#eBr',E.branch);segSet('#eSt',E.status);$('#eDel').hidden=isNew;$('#eImg').hidden=!E.pages.length;drawPages();open('#ovEdit');setTimeout(()=>$('#eName').focus(),60)}
 $('#eCancel').onclick=()=>{E.pages.forEach(p=>p.tmp&&URL.revokeObjectURL(p.tmp));close('#ovEdit')};
 $('#eSave').onclick=async()=>{const btn=$('#eSave');btn.disabled=true;btn.textContent='جارِ الحفظ…';
-  try{const pages=[];for(const p of E.pages){if(p.blob){pages.push(await store.putImage(p.blob));URL.revokeObjectURL(p.tmp)}else pages.push(p.id?{id:p.id}:{d:p.d})}
+  try{const pages=[];for(const p of E.pages){if(p.blob){pages.push(await store.putImage(p.blob));URL.revokeObjectURL(p.tmp)}else pages.push(pageRef(p))}
     for(const p of E.removed)await store.delImage(p);
     const amt=$('#eAmt').value.trim();
     const row={id:E.id,name:$('#eName').value.trim(),branch:E.branch,amount:amt===''?'':toNum(amt),status:E.status,note:$('#eNote').value.trim(),pages};
@@ -285,7 +294,7 @@ async function save(name,data){const NB=window.AndroidBridge||window.DesktopBrid
   try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(e){toast('الحفظ غير متاح هنا');return false}}
 
 /* ---------- Excel export (same layout as the committee sheet) ---------- */
-async function blobOf(p){if(p.d){return await (await fetch(p.d)).blob()}const r=await fetch(src(p));if(!r.ok)throw new Error('img');return r.blob()}
+async function blobOf(p){if(p.s){if(urlCache[p.s]&&urlCache[p.s].startsWith('blob:'))return (await fetch(urlCache[p.s])).blob();const{data,error}=await sb.storage.from('invoices').download(p.s);if(error)throw error;return data}if(p.d){return await (await fetch(p.d)).blob()}const r=await fetch(src(p));if(!r.ok)throw new Error('img');return r.blob()}
 $('#bXlsx').onclick=async()=>{toast('جارِ إنشاء ملف Excel…',10000);try{await need(CDN+'exceljs.min.js');const d=S.data,wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('اللجنة الاجتماعية',{views:[{rightToLeft:true}]});
   ws.columns=[{width:8},{width:16},{width:16},{width:14},{width:42},{width:12},{width:28}];
   const thin={style:'thin'},B={top:thin,left:thin,bottom:thin,right:thin},nf='#,##0.00###';
@@ -345,9 +354,46 @@ $('#pGo').onclick=async()=>{const btn=$('#pGo');btn.disabled=true;const bar=$('#
     if(await save(nm,pdf.output('blob'))&&!window.AndroidBridge&&!window.DesktopBridge)toast('افتح الملف واطبعه من قارئ PDF',4000)}catch(e){console.error(e);toast('تعذّر إنشاء PDF: '+e.message)}finally{btn.disabled=false}};
 
 /* ---------- backup ---------- */
-$('#mBackup').onclick=async()=>{toast('جارِ تجهيز النسخة…',10000);try{const all=[];for(const k of S.months){const d=k===S.key?S.data:await store.load(k);if(!d)continue;const c=structuredClone(d);for(const r of c.rows)for(const p of r.pages||[]){if(p.id){try{p.d=await blobToDataURL(await blobOf(p))}catch(e){}}}all.push(c)}await save('نسخة فواتير اللجنة '+todayKey()+'.json',JSON.stringify({v:1,months:all}))}catch(e){toast('تعذّرت النسخة')}};
+$('#mBackup').onclick=async()=>{toast('جارِ تجهيز النسخة…',10000);try{const all=[];for(const k of S.months){const d=k===S.key?S.data:await store.load(k);if(!d)continue;const c=structuredClone(d);for(const r of c.rows)r.pages=await Promise.all((r.pages||[]).map(async p=>{if(p.id||p.s){try{return{d:await blobToDataURL(await blobOf(p))}}catch(e){return p}}return p}))
+    all.push(c)}await save('نسخة فواتير اللجنة '+todayKey()+'.json',JSON.stringify({v:1,months:all}))}catch(e){toast('تعذّرت النسخة')}};
 $('#mRestore').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!await ask('استعادة '+j.months.length+' أشهر؟','الأشهر الموجودة بنفس الاسم ستُستبدل.',[['استعادة',1,'pri'],['إلغاء',0]]))return;toast('جارِ الاستعادة…',30000);
-  for(const m of j.months){for(const r of m.rows||[])for(let i=0;i<(r.pages||[]).length;i++){const p=r.pages[i];if(p.d&&store.mode==='cloud'){r.pages[i]=await store.putImage(await (await fetch(p.d)).blob())}else if(p.id&&!p.d&&store.mode==='local'){}}await store.save(m.key,m);if(!S.months.includes(m.key))S.months.push(m.key)}await loadMonth(S.key);toast('تمت الاستعادة')}catch(er){toast('ملف غير صالح')}};
+  for(const m of j.months){for(const r of m.rows||[])for(let i=0;i<(r.pages||[]).length;i++){const p=r.pages[i];if(p.d&&store.mode!=='local'){r.pages[i]=await store.putImage(await (await fetch(p.d)).blob(),m.key)}else if(p.id&&!p.d&&store.mode==='local'){}}await store.save(m.key,m);if(!S.months.includes(m.key))S.months.push(m.key)}await loadMonth(S.key);toast('تمت الاستعادة')}catch(er){toast('ملف غير صالح')}};
+
+/* ---------- sync between devices (Supabase) ---------- */
+const SUPA_DEFAULT={url:'',key:''};
+const syncAllowed=!(window.claude&&window.claude.use);
+let sb=null,sbUser=null,lastLocalSave=0,remoteTimer=null,snap={};
+function supaCfg(){try{const j=JSON.parse(localStorage.getItem('supaCfg')||'null');if(j&&j.url&&j.key)return j}catch(e){}return SUPA_DEFAULT.url?SUPA_DEFAULT:null}
+async function sbInit(cfg){await need(CDN+'supabase.js');sb=supabase.createClient(cfg.url.trim().replace(/\/+$/,''),cfg.key.trim(),{auth:{persistSession:true,autoRefreshToken:true}});return sb}
+const pageRef=p=>p.s?{s:p.s}:p.d?{d:p.d}:p.id?{id:p.id}:p;
+function snapOf(d){const rows={};d.rows.forEach((r,i)=>{rows[r.id]=JSON.stringify({id:r.id,month:d.key,pos:i,name:r.name||'',branch:r.branch||'amman',amount:r.amount===''||r.amount==null?null:toNum(r.amount),status:r.status||'PAID',note:r.note||'',pages:(r.pages||[]).map(pageRef)})});return{meta:JSON.stringify({title:d.title||'',opening:d.opening===''?0:toNum(d.opening)}),rows}}
+async function resolvePages(d){const need=[];d.rows.forEach(r=>(r.pages||[]).forEach(p=>{if(p.s&&!urlCache[p.s])need.push(p.s)}));for(let i=0;i<need.length;i+=100){const{data}=await sb.storage.from('invoices').createSignedUrls(need.slice(i,i+100),60*60*24*6);(data||[]).forEach(x=>{if(x.signedUrl)urlCache[x.path]=x.signedUrl})}}
+const chk=r=>{if(r.error)throw r.error;return r.data};
+const supa={mode:'supa',
+  async list(){return chk(await sb.from('months').select('key')).map(r=>r.key)},
+  async load(k){const[m,i]=await Promise.all([sb.from('months').select('*').eq('key',k).maybeSingle(),sb.from('invoices').select('*').eq('month',k).order('pos')]);const md=chk(m),rows=chk(i);if(!md&&!rows.length){delete snap[k];return null}
+    const d={key:k,title:md&&md.title||blank(k).title,opening:md&&md.opening!=null?+md.opening:0,rows:rows.map(r=>({id:r.id,name:r.name||'',branch:r.branch||'amman',amount:r.amount==null?'':+r.amount,status:r.status||'PAID',note:r.note||'',pages:r.pages||[]}))};await resolvePages(d);snap[k]=snapOf(d);return d},
+  async save(k,d){lastLocalSave=Date.now();const prev=snap[k]||{meta:'',rows:{}},cur=snapOf(d);
+    if(cur.meta!==prev.meta){const mm=JSON.parse(cur.meta);chk(await sb.from('months').upsert({key:k,title:mm.title,opening:mm.opening,updated_at:new Date().toISOString()}))}
+    const up=Object.keys(cur.rows).filter(id=>cur.rows[id]!==prev.rows[id]).map(id=>({...JSON.parse(cur.rows[id]),updated_at:new Date().toISOString()}));if(up.length)chk(await sb.from('invoices').upsert(up));
+    const del=Object.keys(prev.rows).filter(id=>!(id in cur.rows));if(del.length)chk(await sb.from('invoices').delete().in('id',del));
+    snap[k]=cur;lastLocalSave=Date.now()},
+  async putImage(blob,k){const path=(k||S.key)+'/'+uid8()+'.jpg';chk(await sb.storage.from('invoices').upload(path,blob,{contentType:'image/jpeg'}));urlCache[path]=URL.createObjectURL(blob);return{s:path}},
+  async delImage(p){if(p&&p.s){try{await sb.storage.from('invoices').remove([p.s])}catch(e){}}}};
+function onRemote(){clearTimeout(remoteTimer);remoteTimer=setTimeout(async()=>{if(store!==supa)return;const busy=document.querySelector('.ov.on')||saveTimer&&Date.now()-lastLocalSave<3000||Date.now()-lastLocalSave<2500;if(busy){onRemote();return}
+  try{const ks=await supa.list();S.months=[...new Set(S.months.concat(ks))];const cur=S.key;await loadMonth(cur)}catch(e){}},900)}
+let chan=null;function listen(){if(chan)return;chan=sb.channel('invoices-sync').on('postgres_changes',{event:'*',schema:'public',table:'invoices'},onRemote).on('postgres_changes',{event:'*',schema:'public',table:'months'},onRemote).subscribe()}
+async function useSupa(){store=supa;listen();S.months=await withTimeout(supa.list(),15000);
+  let localKs=[];try{localKs=await local.list()}catch(e){}
+  if(!S.months.length&&localKs.length&&await ask('رفع فواتير هذا الجهاز؟',`الحساب المشترك فاضي، وعلى هذا الجهاز ${localKs.length} شهر. نرفعها ليشوفها الكل؟`,[['رفع',1,'pri'],['لا',0]])){
+    toast('جارِ الرفع…',120000);for(const k of localKs){const d=await local.load(k);if(!d)continue;for(const r of d.rows)r.pages=await Promise.all((r.pages||[]).map(async p=>p.d?await supa.putImage(await (await fetch(p.d)).blob(),k):p));delete snap[k];await supa.save(k,d)}S.months=await supa.list();toast('تم رفع الفواتير',3000)}
+  if(!S.months.length)S.months=[todayKey()];S.key=S.months.includes(S.key)?S.key:S.months.includes(todayKey())?todayKey():S.months.slice().sort().pop();await loadMonth(S.key);setStatus()}
+function openLogin(){const c=supaCfg();$('#lgCfg').hidden=!!SUPA_DEFAULT.url;if(c){$('#lgUrl').value=c.url;$('#lgKey').value=c.key}open('#ovLogin')}
+$('#lgGo').onclick=async()=>{const btn=$('#lgGo');btn.disabled=true;btn.textContent='جارِ الدخول…';try{const cfg=SUPA_DEFAULT.url?SUPA_DEFAULT:{url:$('#lgUrl').value.trim(),key:$('#lgKey').value.trim()};if(!/^https:\/\//.test(cfg.url)||cfg.key.length<20)throw new Error('تأكد من Project URL و anon key');
+    await sbInit(cfg);const{data,error}=await sb.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPass').value});if(error)throw new Error(error.message==='Invalid login credentials'?'البريد أو كلمة المرور غير صحيحة':error.message);
+    try{localStorage.setItem('supaCfg',JSON.stringify(cfg))}catch(e){}sbUser=data.user.email;close('#ovLogin');$('#lgPass').value='';await useSupa();toast('تم الربط ✓')}catch(e){toast(e.message||'تعذّر الدخول',5000)}finally{btn.disabled=false;btn.textContent='دخول'}};
+function renderSync(){const b=$('#syncBox');if(!syncAllowed){b.hidden=true;return}b.hidden=false;if(store===supa){$('#syncTxt').textContent='مربوط بحساب '+(sbUser||'')+'. الموبايل والكمبيوتر يشوفوا نفس الفواتير.';$('#syncBtn').textContent='تسجيل خروج'}else{$('#syncTxt').textContent='غير مربوط — الفواتير محفوظة على هذا الجهاز فقط.';$('#syncBtn').textContent='ربط الأجهزة'}}
+$('#syncBtn').onclick=async()=>{if(store===supa){if(!await ask('تسجيل خروج؟','الفواتير تضل محفوظة بالحساب المشترك.',[['خروج',1,'del'],['إلغاء',0]]))return;try{await sb.auth.signOut()}catch(e){}if(chan){sb.removeChannel(chan);chan=null}store=local;sbUser=null;S.months=await local.list();if(!S.months.length)S.months=[todayKey()];await loadMonth(S.months.includes(todayKey())?todayKey():S.months.slice().sort().pop());setStatus();close('#ovMore')}else{close('#ovMore');openLogin()}};
 
 /* ---------- start ---------- */
 $('#logoImg').src=LOGO;
@@ -356,6 +402,8 @@ $('#logoImg').src=LOGO;
   if(window.claude&&claude.use){try{[db,user,assets,caps.dl]=await withTimeout(Promise.all(['db','user','assets','downloads'].map(n=>claude.use(n).catch(()=>null))),11000)}catch(e){}}
   let uid=null;try{uid=user?await user.id():null}catch(e){}
   store=(db&&uid&&assets)?cloud(db,uid,assets):local;
+  const sc=syncAllowed&&supaCfg();if(sc){try{await withTimeout(sbInit(sc),15000);const{data}=await sb.auth.getSession();if(data&&data.session){sbUser=data.session.user.email;await useSupa();return}}catch(e){console.error(e);toast('لا يوجد اتصال بالحساب المشترك — الحفظ على هذا الجهاز مؤقتاً',5000)}}
+  if(syncAllowed&&SUPA_DEFAULT.url&&!sbUser)setTimeout(openLogin,600);
   try{S.months=await withTimeout(store.list(),10000)}catch(e){if(store.mode==='cloud'){toast('تعذّر الوصول لحسابك — الحفظ على هذا الجهاز مؤقتاً',5000);store=local;try{S.months=await store.list()}catch(_){}}}
   if(!S.months.length)S.months=[todayKey()];
   S.key=S.months.includes(todayKey())?todayKey():S.months.slice().sort().pop();
