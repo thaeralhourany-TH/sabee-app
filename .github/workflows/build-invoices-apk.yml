@@ -50,3 +50,13 @@ jobs:
             desktop/dist/Extensya-Invoices-Setup.exe
             desktop/dist/Extensya-Invoices-Portable.exe
           make_latest: false
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish web version to gh-pages
+        run: |
+          mkdir -p /tmp/site && cp -r app/src/main/assets/* /tmp/site/ && touch /tmp/site/.nojekyll
+          cd /tmp/site && git init -q -b gh-pages && git add -A
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "Web version ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>فواتير اللجنة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الفواتير">
+<meta name="theme-color" content="#0b6b3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -291,6 +297,7 @@ const MIME={pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedoc
 async function save(name,data){const NB=window.AndroidBridge||window.DesktopBridge,isPC=!window.AndroidBridge;if(NB){try{const bl=data instanceof Blob?data:new Blob([data]);const b64=(await blobToDataURL(bl)).split(',')[1];const mime=MIME[name.split('.').pop()]||'application/octet-stream';const r=NB.saveFile(name,b64,mime);if(!r.startsWith('ok:')){toast('تعذّر الحفظ: '+r.slice(4),5000);return false}const f=r.slice(3);
     const act=await ask('تم الحفظ في التنزيلات',isPC?f:'Download / فواتير اللجنة / '+name,[['فتح','open','pri'],...(mime==='application/pdf'?[['طباعة','print','pri']]:[]),[isPC?'إظهار في المجلد':'مشاركة','share'],['تم',0]]);if(act)NB[act](f,mime);return true}catch(e){toast('تعذّر الحفظ: '+e.message);return false}}
   if(caps.dl){try{toast('تأكيد الحفظ…',60000);await timed(caps.dl.save({filename:name,data}),90000,'timeout');toast('تم حفظ الملف: '+name,4000);return true}catch(e){if(e.message==='timeout'){toast('لم تظهر نافذة الحفظ — افتح الرابط من Chrome وجرّب',6000);return false}if(e.code==='declined'){toast('أُلغي الحفظ');return false}if(e.code==='host_unavailable'){toast('هذا التطبيق لا يحفظ الملفات — افتح الصفحة من المتصفح (Chrome) للحفظ',6000);return false}if(e.code!=='unavailable'&&e.code!=='not_granted'){toast('تعذّر الحفظ: '+e.code);return false}}}
+  try{const bl0=data instanceof Blob?data:new Blob([data]);const file=new File([bl0],name,{type:(typeof MIME!=='undefined'&&MIME[name.split('.').pop()])||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[file]})){const v=await ask('الملف جاهز',name,[['حفظ / مشاركة / طباعة','s','pri'],['تنزيل','d'],['إلغاء',0]]);if(!v)return false;if(v==='s'){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e.name==='AbortError')return false}}}}catch(e){}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(e){toast('الحفظ غير متاح هنا');return false}}
 
 /* ---------- Excel export (same layout as the committee sheet) ---------- */
@@ -397,6 +404,7 @@ $('#syncBtn').onclick=async()=>{if(store===supa){if(!await ask('تسجيل خر�
 
 /* ---------- start ---------- */
 $('#logoImg').src=LOGO;
+if(syncAllowed&&location.protocol==='https:'&&!window.AndroidBridge&&!window.DesktopBridge&&'serviceWorker'in navigator&&location.hostname!=='appassets.androidplatform.net'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async()=>{
   let db=null,user=null,assets=null;
   if(window.claude&&claude.use){try{[db,user,assets,caps.dl]=await withTimeout(Promise.all(['db','user','assets','downloads'].map(n=>claude.use(n).catch(()=>null))),11000)}catch(e){}}
