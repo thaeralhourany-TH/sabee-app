@@ -279,8 +279,8 @@ $('#mClear').onclick=async()=>{if(await ask('حذف كل فواتير '+mLabel(S
 
 /* ---------- downloads ---------- */
 const MIME={pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',jpg:'image/jpeg',json:'application/json'};
-async function save(name,data){if(window.AndroidBridge){try{const bl=data instanceof Blob?data:new Blob([data]);const b64=(await blobToDataURL(bl)).split(',')[1];const mime=MIME[name.split('.').pop()]||'application/octet-stream';const r=AndroidBridge.saveFile(name,b64,mime);if(!r.startsWith('ok:')){toast('تعذّر الحفظ: '+r.slice(4),5000);return false}const f=r.slice(3);
-    const act=await ask('تم الحفظ في التنزيلات','Download / فواتير اللجنة / '+name,[['فتح','open','pri'],...(mime==='application/pdf'?[['طباعة','print','pri']]:[]),['مشاركة','share'],['تم',0]]);if(act)AndroidBridge[act](f,mime);return true}catch(e){toast('تعذّر الحفظ: '+e.message);return false}}
+async function save(name,data){const NB=window.AndroidBridge||window.DesktopBridge,isPC=!window.AndroidBridge;if(NB){try{const bl=data instanceof Blob?data:new Blob([data]);const b64=(await blobToDataURL(bl)).split(',')[1];const mime=MIME[name.split('.').pop()]||'application/octet-stream';const r=NB.saveFile(name,b64,mime);if(!r.startsWith('ok:')){toast('تعذّر الحفظ: '+r.slice(4),5000);return false}const f=r.slice(3);
+    const act=await ask('تم الحفظ في التنزيلات',isPC?f:'Download / فواتير اللجنة / '+name,[['فتح','open','pri'],...(mime==='application/pdf'?[['طباعة','print','pri']]:[]),[isPC?'إظهار في المجلد':'مشاركة','share'],['تم',0]]);if(act)NB[act](f,mime);return true}catch(e){toast('تعذّر الحفظ: '+e.message);return false}}
   if(caps.dl){try{toast('تأكيد الحفظ…',60000);await timed(caps.dl.save({filename:name,data}),90000,'timeout');toast('تم حفظ الملف: '+name,4000);return true}catch(e){if(e.message==='timeout'){toast('لم تظهر نافذة الحفظ — افتح الرابط من Chrome وجرّب',6000);return false}if(e.code==='declined'){toast('أُلغي الحفظ');return false}if(e.code==='host_unavailable'){toast('هذا التطبيق لا يحفظ الملفات — افتح الصفحة من المتصفح (Chrome) للحفظ',6000);return false}if(e.code!=='unavailable'&&e.code!=='not_granted'){toast('تعذّر الحفظ: '+e.code);return false}}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(e){toast('الحفظ غير متاح هنا');return false}}
 
@@ -342,7 +342,7 @@ $('#pGo').onclick=async()=>{const btn=$('#pGo');btn.disabled=true;const bar=$('#
     if(!pages.length){toast('لا توجد صور فواتير للطباعة');return}
     const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});pages.forEach((c,i)=>{if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.85),'JPEG',0,0,210,297)});fill.style.width='100%';
     const nm=(mode==='sheet'?'شيت ':mode==='inv'?'فواتير ':'شيت وفواتير ')+mLabel(S.key).replace(/[()]/g,'')+'.pdf';
-    if(await save(nm,pdf.output('blob'))&&!window.AndroidBridge)toast('افتح الملف واطبعه من قارئ PDF',4000)}catch(e){console.error(e);toast('تعذّر إنشاء PDF: '+e.message)}finally{btn.disabled=false}};
+    if(await save(nm,pdf.output('blob'))&&!window.AndroidBridge&&!window.DesktopBridge)toast('افتح الملف واطبعه من قارئ PDF',4000)}catch(e){console.error(e);toast('تعذّر إنشاء PDF: '+e.message)}finally{btn.disabled=false}};
 
 /* ---------- backup ---------- */
 $('#mBackup').onclick=async()=>{toast('جارِ تجهيز النسخة…',10000);try{const all=[];for(const k of S.months){const d=k===S.key?S.data:await store.load(k);if(!d)continue;const c=structuredClone(d);for(const r of c.rows)for(const p of r.pages||[]){if(p.id){try{p.d=await blobToDataURL(await blobOf(p))}catch(e){}}}all.push(c)}await save('نسخة فواتير اللجنة '+todayKey()+'.json',JSON.stringify({v:1,months:all}))}catch(e){toast('تعذّرت النسخة')}};

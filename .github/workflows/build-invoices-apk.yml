@@ -1,4 +1,4 @@
-name: Build invoices APK
+name: Build invoices APK + Windows
 on:
   push:
     branches: [invoice-app]
@@ -22,4 +22,31 @@ jobs:
           name: فواتير اللجنة v${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           files: invoices-app.apk
+          make_latest: false
+  windows:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Copy web app
+        shell: bash
+        run: mkdir -p desktop/app && cp -r app/src/main/assets/* desktop/app/
+      - name: Build installer
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: invoices-windows
+          path: |
+            desktop/dist/*.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: invoices-v${{ github.run_number }}
+          files: |
+            desktop/dist/Extensya-Invoices-Setup.exe
+            desktop/dist/Extensya-Invoices-Portable.exe
           make_latest: false
