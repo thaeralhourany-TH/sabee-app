@@ -7,7 +7,7 @@ let win;
 function create() {
   win = new BrowserWindow({
     width: 1100, height: 860, minWidth: 420, minHeight: 600,
-    title: 'فواتير اللجنة', icon: path.join(__dirname, 'icon.png'),
+    title: 'Extensya Invoice Social Committee', icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true, backgroundColor: '#0b6b3a',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false }
   });

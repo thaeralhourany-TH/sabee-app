@@ -13,15 +13,15 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - run: chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon
-      - run: cp app/build/outputs/apk/release/app-release.apk invoices-app.apk
+      - run: cp app/build/outputs/apk/release/app-release.apk Extensya-Invoice-Social-Committee.apk
       - uses: actions/upload-artifact@v4
-        with: { name: invoices-app, path: invoices-app.apk }
+        with: { name: invoices-app, path: Extensya-Invoice-Social-Committee.apk }
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: invoices-v${{ github.run_number }}
-          name: فواتير اللجنة v${{ github.run_number }}
+          name: Extensya Invoice Social Committee v${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          files: invoices-app.apk
+          files: Extensya-Invoice-Social-Committee.apk
           make_latest: false
   windows:
     needs: build
@@ -47,8 +47,8 @@ jobs:
         with:
           tag_name: invoices-v${{ github.run_number }}
           files: |
-            desktop/dist/Extensya-Invoices-Setup.exe
-            desktop/dist/Extensya-Invoices-Portable.exe
+            desktop/dist/Extensya-Invoice-Social-Committee-Setup.exe
+            desktop/dist/Extensya-Invoice-Social-Committee-Portable.exe
           make_latest: false
   web:
     runs-on: ubuntu-latest
